@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "img2threejs": {
+      "commit": "fe2b55080d5413cfd7adfa46168e8afca69e493a",
+      "computedHash": "b70bf10fea833d9c13bf056b0b2688903b4317388e9b6988e2991ab485c1c883",
+      "skillPath": "SKILL.md",
+      "source": "img2threejs/img2threejs",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
