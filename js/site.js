@@ -25,6 +25,30 @@ $$('.ecran').forEach(a => {
   a.addEventListener('focus', () => { if (a.matches(':focus-visible')) bas(); }); a.addEventListener('blur', () => va(0));
 });
 
+/* tarifs : le projecteur suit la souris */
+{
+  const ta = $('.ta'), cases = $$('.case'), grille = $('.offres');
+  if (ta) {
+    let fin = 0;
+    const eclaire = c => { clearTimeout(fin); const s = ta.getBoundingClientRect(), r = c.getBoundingClientRect();
+      ta.style.setProperty('--fx', r.left + r.width / 2 - s.left + 'px'); ta.style.setProperty('--fh', r.top - s.top + 260 + 'px');
+      cases.forEach(x => x.classList.toggle('la', x === c)); ta.classList.add('scene'); };
+    const eteint = d => { clearTimeout(fin); fin = setTimeout(() => { ta.classList.remove('scene'); cases.forEach(x => x.classList.remove('la')); }, d); };
+    cases.forEach(c => {
+      c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') eclaire(c); });
+      c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) / r.width * 100 + '%'); c.style.setProperty('--my', (e.clientY - r.top) / r.height * 100 + '%'); }, { passive: true });
+      c.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) eclaire(c); });
+    });
+    grille.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') eteint(140); });
+    grille.addEventListener('focusout', e => { if (!grille.contains(e.relatedTarget) && !grille.matches(':hover')) eteint(140); });
+    /* au doigt : c'est l'offre au milieu de l'écran qui s'allume */
+    if (matchMedia('(hover: none)').matches) {
+      let id = 0; const suit = () => { id = 0; const m = innerHeight / 2, c = cases.find(x => { const r = x.getBoundingClientRect(); return r.top <= m && r.bottom >= m; }); if (c) { if (!c.classList.contains('la')) eclaire(c); else clearTimeout(fin); } else if (ta.classList.contains('scene')) { const g = grille.getBoundingClientRect(); if (m < g.top || m > g.bottom) eteint(60); } };
+      addEventListener('scroll', () => { if (!id) id = requestAnimationFrame(suit); }, { passive: true });
+    }
+  }
+}
+
 /* questions : ouverture douce */
 $$('details').forEach(d => { const p = $('p', d), s = $('summary', d); if (calme || !p.animate) return;
   s.onclick = e => { if (d.open) return; e.preventDefault(); d.open = true; p.style.overflow = 'hidden'; p.animate([{ height: 0, paddingBottom: 0, opacity: 0 }, { height: p.offsetHeight + 'px', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.75,.2,1)' }).onfinish = () => { p.style.overflow = ''; }; }; });
