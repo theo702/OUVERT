@@ -1,196 +1,53 @@
-/* =========================================================
-   Ouvert · scripts du site
-   ========================================================= */
+// Réglages. Tant que la clé est vide, le formulaire prévient et n'envoie rien.
+const REGLAGES = { web3forms: '' };
+const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---- À compléter ---------------------------------------- */
-const CONFIG = {
-  phone: '',        // ex. '+33600000000' (format international, sans espaces)
-  phoneDisplay: '', // ex. '06 00 00 00 00'
-  email: 'contact@studio-ouvert.fr',
-  // Clé Web3Forms (gratuite sur https://web3forms.com) pour recevoir le
-  // formulaire de contact par mail. Vide = le formulaire ouvre la messagerie.
-  web3formsKey: '',
-  // Liens de paiement Stripe (Payment Links), un par offre payable en ligne.
-  // Tant qu'un lien est vide, le bouton renvoie vers la page contact.
-  pay: {
-    'une-page': '',   // ex. 'https://buy.stripe.com/xxxx'
-    'vitrine': ''
-  }
-};
-/* --------------------------------------------------------- */
+/* menu */
+const mb = $('.mb'), menu = $('#menu'), tete = $('.tete');
+const ouvre = o => { menu.classList.toggle('la', o); mb.setAttribute('aria-expanded', o); };
+mb.onclick = () => ouvre(!menu.classList.contains('la'));
+menu.onclick = e => { if (e.target.closest('a')) ouvre(false); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('la')) { ouvre(false); mb.focus(); } });
+const bord = () => tete.classList.toggle('bouge', scrollY > 8); addEventListener('scroll', bord, { passive: true }); bord();
 
-(function () {
-  const root = document.documentElement;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const $ = s => document.querySelector(s);
-  const $$ = s => Array.from(document.querySelectorAll(s));
+/* aperçus : le vrai site, à l'échelle, qui défile au survol */
+$$('.ecran').forEach(a => {
+  const fen = $('.fen', a), f = $('iframe', a);
+  const taille = () => { f.style.transform = 'scale(' + fen.clientWidth / 1280 + ')'; };
+  new ResizeObserver(taille).observe(fen); taille();
+  if (calme) return;
+  let but = 0, y = 0, id = 0;
+  const pas = () => { const w = f.contentWindow; if (!w) return; const d = but - y; y += Math.abs(d) < .6 ? d : Math.sign(d) * Math.min(Math.abs(d) * .06, but ? 5 : 40); w.scrollTo({ top: y, behavior: 'instant' }); id = y === but ? 0 : requestAnimationFrame(pas); };
+  const va = b => { but = b; if (!id) id = requestAnimationFrame(pas); };
+  const bas = () => { const d = f.contentDocument; va(d ? Math.min(1500, d.documentElement.scrollHeight - 800) : 0); };
+  a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') bas(); }); a.addEventListener('pointerleave', () => va(0));
+  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) bas(); }); a.addEventListener('blur', () => va(0));
+});
 
-  /* Paiement, année, téléphone */
-  $$('[data-pay]').forEach(el => { const u = CONFIG.pay[el.dataset.pay]; if (u) el.href = u; });
-  $$('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
-  if (CONFIG.phone) {
-    $$('[data-phone]').forEach(el => {
-      el.href = 'tel:' + CONFIG.phone;
-      el.textContent = CONFIG.phoneDisplay || CONFIG.phone;
-      el.hidden = false;
-    });
-    $$('[data-phone-row]').forEach(el => { el.hidden = false; });
-  }
+/* questions : ouverture douce */
+$$('details').forEach(d => { const p = $('p', d), s = $('summary', d); if (calme || !p.animate) return;
+  s.onclick = e => { if (d.open) return; e.preventDefault(); d.open = true; p.style.overflow = 'hidden'; p.animate([{ height: 0, paddingBottom: 0, opacity: 0 }, { height: p.offsetHeight + 'px', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.75,.2,1)' }).onfinish = () => { p.style.overflow = ''; }; }; });
 
-  /* Menu mobile */
-  const burger = $('.burger');
-  const menu = $('#menu-mobile');
-  if (burger && menu) {
-    const set = open => {
-      burger.setAttribute('aria-expanded', String(open));
-      burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
-      menu.hidden = !open;
-      document.body.classList.toggle('menu-open', open);
-    };
-    burger.addEventListener('click', () => set(burger.getAttribute('aria-expanded') !== 'true'));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { set(false); burger.focus(); } });
-    window.addEventListener('resize', () => { if (window.innerWidth > 834) set(false); });
-  }
-
-  /* Navigation locale : section en cours */
-  const lnavLinks = $$('.lnav-right a[href^="#"]');
-  if (lnavLinks.length && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => entries.forEach(en => {
-      if (!en.isIntersecting) return;
-      lnavLinks.forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + en.target.id)));
-    }), { rootMargin: '-45% 0px -50% 0px' });
-    lnavLinks.forEach(a => { const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) io.observe(t); });
-  }
-
-  /* Galerie : boutons précédent / suivant */
-  $$('[data-gallery]').forEach(wrap => {
-    const track = wrap.querySelector('.gallery');
-    const prev = wrap.querySelector('[data-prev]');
-    const next = wrap.querySelector('[data-next]');
-    if (!track || !prev || !next) return;
-    const step = () => (track.querySelector('figure') || track).getBoundingClientRect().width + 20;
-    const update = () => {
-      prev.disabled = track.scrollLeft < 8;
-      next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
-    };
-    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }));
-    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }));
-    track.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
-  });
-
-  /* FAQ : une seule ouverte à la fois */
-  const faqs = $$('.faq-list details');
-  faqs.forEach(d => d.addEventListener('toggle', () => {
-    if (d.open) faqs.forEach(o => { if (o !== d) o.open = false; });
-  }));
-
-  /* Formulaire de contact */
-  const form = $('[data-contact-form]');
-  if (form) {
-    const sel = form.querySelector('#offre');
-    const want = new URLSearchParams(location.search).get('offre');
-    if (sel && want && Array.from(sel.options).some(o => o.value === want)) sel.value = want;
-    const status = form.querySelector('.form-status');
-    const btn = form.querySelector('[type="submit"]');
-    const say = (msg, ok) => { status.textContent = msg; status.dataset.state = ok ? 'ok' : 'err'; status.hidden = false; };
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      if (form.botcheck && form.botcheck.checked) return;
-      if (!form.reportValidity()) return;
-      const data = new FormData(form);
-      if (CONFIG.web3formsKey) {
-        data.append('access_key', CONFIG.web3formsKey);
-        data.append('subject', 'Nouvelle demande · Ouvert');
-        data.append('from_name', 'Site Ouvert');
-        btn.disabled = true;
-        try {
-          const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-          const j = await r.json();
-          if (!j.success) throw new Error(j.message);
-          form.reset();
-          say("Merci, c'est bien reçu. Je reviens vers vous très vite.", true);
-        } catch (err) {
-          say("L'envoi n'a pas marché. Écrivez-moi directement à " + CONFIG.email + '.', false);
-        }
-        btn.disabled = false;
-      } else {
-        const o = sel && sel.value ? sel.options[sel.selectedIndex].text : '';
-        const body = [
-          'Nom : ' + (data.get('nom') || ''),
-          'Activité : ' + (data.get('activite') || ''),
-          'Téléphone : ' + (data.get('telephone') || ''),
-          'Offre : ' + o,
-          '',
-          data.get('message') || ''
-        ].join('\n');
-        location.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('Demande de site · ' + (data.get('nom') || '')) + '&body=' + encodeURIComponent(body);
-        say("Votre messagerie s'ouvre avec le message prêt. Il ne reste qu'à l'envoyer.", true);
-      }
-    });
-  }
-
-  if (reduce || !window.gsap || !window.ScrollTrigger) { root.classList.add('intro-ready'); return; }
-
-  /* =======================================================
-     Animations (GSAP + ScrollTrigger), sobres
-     ======================================================= */
-  gsap.registerPlugin(ScrollTrigger);
-  const EASE = 'power2.out';
-
-  /* Entrée du haut de page */
-  root.classList.add('intro-ready');
-  if ($('[data-hero]')) gsap.from('[data-hero] > *', { opacity: 0, y: 24, duration: 1.1, ease: EASE, stagger: .09, delay: .1 });
-
-  /* Rendu produit : la fenêtre se redresse au scroll */
-  $$('.media').forEach(m => {
-    const win = m.querySelector('.window');
-    const ph = m.querySelector('.phone');
-    if (win) gsap.fromTo(win, { scale: .9, y: 40, opacity: .6 }, { scale: 1, y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: m, start: 'top 95%', end: 'top 30%', scrub: .6 } });
-    if (ph) gsap.fromTo(ph, { y: 44 }, { y: 0, ease: 'none', scrollTrigger: { trigger: m, start: 'top bottom', end: 'bottom 60%', scrub: .6 } });
-  });
-
-  /* Apparitions */
-  $$('[data-reveal]').forEach(el => gsap.from(el, { opacity: 0, y: 32, duration: 1, ease: EASE, scrollTrigger: { trigger: el, start: 'top 88%' } }));
-  $$('[data-stagger]').forEach(list => gsap.from(list.children, { opacity: 0, y: 32, duration: 1, ease: EASE, stagger: .1, scrollTrigger: { trigger: list, start: 'top 85%' } }));
-
-  /* Texte qui s'allume mot à mot */
-  $$('[data-lit]').forEach(p => {
-    const walk = node => Array.from(node.childNodes).forEach(n => {
-      if (n.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach(part => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.append(part); return; }
-          const s = document.createElement('span'); s.className = 'lw'; s.textContent = part; frag.append(s);
-        });
-        n.replaceWith(frag);
-      } else if (n.nodeType === 1) walk(n);
-    });
-    walk(p);
-    gsap.fromTo(p.querySelectorAll('.lw'), { opacity: .18 }, { opacity: 1, ease: 'none', stagger: .1, scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 50%', scrub: true } });
-  });
-
-  /* Tuiles : la maquette monte */
-  $$('.tile-mock > *').forEach(m => gsap.fromTo(m, { y: 90 }, { y: 28, ease: 'none', scrollTrigger: { trigger: m.closest('.tile'), start: 'top bottom', end: 'center 55%', scrub: .6 } }));
-
-  /* Galerie : glisse à l'entrée */
-  $$('.gallery').forEach(g => gsap.from(g.children, { x: 120, opacity: 0, duration: 1.2, ease: 'power3.out', stagger: .1, scrollTrigger: { trigger: g, start: 'top 85%' } }));
-
-  /* FAQ : ouverture animée */
-  faqs.forEach(d => {
-    const s = d.querySelector('summary'), a = d.querySelector('.faq-a');
-    s.addEventListener('click', e => {
-      e.preventDefault();
-      if (d.open) {
-        gsap.to(a, { height: 0, opacity: 0, duration: .4, ease: 'power2.inOut', onComplete: () => { d.open = false; gsap.set(a, { clearProps: 'height,opacity' }); } });
-      } else {
-        d.open = true;
-        gsap.from(a, { height: 0, opacity: 0, duration: .5, ease: 'power2.inOut', clearProps: 'height,opacity' });
-      }
-    });
-  });
-
-  window.addEventListener('load', () => ScrollTrigger.refresh());
-})();
+/* formulaire */
+$$('[data-offre]').forEach(a => a.addEventListener('click', () => { const r = $('input[name=offre][value=' + a.dataset.offre + ']'); if (r) r.checked = true; }));
+const fo = $('form');
+if (fo) {
+  $('.avis').hidden = !!REGLAGES.web3forms;
+  const dit = $('.etat', fo), champs = [$('#nom'), $('#joindre')];
+  const verifie = c => { const v = c.value.trim(); let m = '';
+    if (c.id === 'nom' && v.length < 2) m = 'Écrivez votre nom, et celui de votre commerce si vous en avez un.';
+    if (c.id === 'joindre' && !/^\S+@\S+\.\S{2,}$/.test(v) && v.replace(/\D/g, '').length < 10) m = v ? 'Vérifiez le numéro ou le mail\u00a0: il manque quelque chose.' : 'Laissez un numéro ou un mail pour que je puisse vous répondre.';
+    $('#e-' + c.id).textContent = m; m ? c.setAttribute('aria-invalid', 'true') : c.removeAttribute('aria-invalid'); return !m; };
+  champs.forEach(c => c.addEventListener('input', () => { if (c.hasAttribute('aria-invalid')) verifie(c); }));
+  fo.addEventListener('submit', async e => { e.preventDefault(); dit.textContent = '';
+    const faux = champs.filter(c => !verifie(c)); if (faux.length) { faux[0].focus(); return; }
+    if (fo.site_web.value) return;
+    if (!REGLAGES.web3forms) { dit.textContent = 'L’envoi n’est pas encore branché\u00a0: votre demande n’est pas partie.'; return; }
+    const bt = $('button', fo); bt.disabled = true; bt.textContent = 'Envoi en cours…';
+    try { const d = new FormData(fo); d.append('access_key', REGLAGES.web3forms); d.append('subject', 'Ouvert : nouvelle demande de site'); d.delete('site_web');
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: d, headers: { Accept: 'application/json' } }), j = await r.json(); if (!j.success) throw 0;
+      dit.textContent = 'C’est envoyé. Je vous réponds très vite.'; fo.reset(); }
+    catch { dit.textContent = 'L’envoi n’a pas marché. Vos réponses sont toujours là, réessayez dans un instant.'; }
+    bt.disabled = false; bt.textContent = 'Envoyer ma demande'; });
+}

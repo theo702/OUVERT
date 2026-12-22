@@ -1,11 +1,11 @@
-# OUVERT
-## À régler dans `js/site.js` (objet `CONFIG`)
+# Ouvert
 
-- `pay['une-page']`, `pay['vitrine']` : liens de paiement Stripe (Payment Links). Vides = les boutons renvoient vers la page contact / services.
-  Dans Stripe, régler « Après le paiement → Rediriger vers votre site » sur `/merci.html`.
-- `web3formsKey` : clé gratuite de https://web3forms.com pour recevoir le formulaire par mail. Vide = le formulaire ouvre la messagerie du visiteur.
-- `phone`, `phoneDisplay` : téléphone (s'affiche dans le pied de page et sur la page contact).
+Site vitrine d'Ouvert : https://ouvert.pages.dev
 
-## Pages
+- `index.html` : la page principale
+- `demos/` : trois sites de démonstration (électricien, fleuriste, restaurant)
+- `css/site.css`, `js/site.js` : styles et script
+- Formulaire : mettre la clé Web3Forms dans `REGLAGES` en haut de `js/site.js`
+- Le site n'est pas référencé tant que la balise `noindex` est là
 
-`index.html`, `a-propos.html`, `services.html` (offres détaillées, hébergement, option IA), `realisations.html`, `contact.html` (formulaire, `?offre=` pré-remplit le choix), `mentions-legales.html` (adresse, SIRET, téléphone à compléter), `merci.html` (après paiement, non indexée).
+Hébergé sur Cloudflare Pages : chaque envoi sur `main` met le site à jour.

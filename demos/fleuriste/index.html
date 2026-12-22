@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les fleurs de Camille, fleuriste à Saint-Aubin-sur-Rive</title>
+<meta name="description" content="Site de démonstration : une fleuriste.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/instrument.woff2" as="font" type="font/woff2" crossorigin><link rel="preconnect" href="https://cdn.stocksnap.io">
+<link rel="stylesheet" href="/demos/fleuriste/style.css">
+<script>if(location.hash==='#apercu')document.documentElement.classList.add('apercu')</script>
+</head>
+<body>
+<p class="demo-note">Site de démonstration créé par <a href="/#exemples">Ouvert</a>. Ce commerce n’existe pas.</p>
+<header><nav aria-label="Menu gauche"><a href="#bouquets">Bouquets</a><a href="#mariages">Mariages</a></nav>
+<a class="nom" href="/demos/fleuriste/">Les fleurs de Camille</a>
+<nav aria-label="Menu droite"><a href="#horaires">Horaires</a><a href="tel:+33465712345">04 65 71 23 45</a></nav></header>
+<main>
+  <section class="hero">
+    <div class="ph"><img src="https://cdn.stocksnap.io/img-thumbs/960w/01SN8V4M9O.jpg" width="960" height="640" alt="La devanture de la boutique, avec ses seaux de fleurs sur le trottoir" style="object-position:60% 55%" fetchpriority="high" decoding="async"></div>
+    <div class="txt"><h1>Des fleurs fraîches, place du Marché.</h1>
+      <p class="etat" data-etat="Horaires">Du mardi au samedi, 9 h à 19 h</p>
+      <div class="act"><a class="btn" href="#commande">Commander un bouquet</a><a href="tel:+33465712345" class="bt2">Appeler</a></div></div>
+  </section>
+  <section id="bouquets" class="bqs"><div class="t"><h2>Les bouquets de la semaine</h2><p>Je change chaque mardi, selon ce que je trouve au marché.</p></div>
+    <ul><li><div><img src="https://cdn.stocksnap.io/img-thumbs/960w/ZVT1YWNLYN.jpg" width="960" height="640" alt="Bouquet de roses roses et de lilas" style="object-position:30% 50%" loading="lazy" decoding="async"></div><h3>Bouquet rond</h3><p>Roses et lilas</p><b>32 €</b></li><li><div><img src="https://cdn.stocksnap.io/img-thumbs/960w/LT8YJZOML6.jpg" width="960" height="640" alt="Bouquet de tulipes et d’iris dans un vase" style="object-position:35% 50%" loading="lazy" decoding="async"></div><h3>Bouquet du jardin</h3><p>Tulipes, iris, freesias</p><b>38 €</b></li><li><div><img src="https://cdn.stocksnap.io/img-thumbs/960w/NAS5CXUF45.jpg" width="960" height="1440" alt="Deux petits bouquets de fleurs des champs sur un tabouret" style="object-position:50% 80%" loading="lazy" decoding="async"></div><h3>Bouquet des champs</h3><p>Ce qui pousse près d’ici</p><b>24 €</b></li></ul></section>
+  <section id="mariages" class="mar"><div class="ph"><img src="https://cdn.stocksnap.io/img-thumbs/960w/GJQGLWOMOY.jpg" width="960" height="640" alt="Une mariée tient un bouquet de fleurs blanches" loading="lazy" decoding="async"></div>
+    <div class="txt"><h2>Votre mariage</h2><p>On se voit à la boutique, vous me racontez votre journée, et je vous montre des fleurs. Le bouquet, les tables, l’église : vous prenez ce que vous voulez.</p><p>Réservez trois mois avant, surtout pour mai et juin.</p><a class="btn" href="#commande">Prendre rendez-vous</a></div></section>
+  <section class="bas"><div id="horaires"><h2>La boutique</h2><p>8 place du Marché<br>Saint-Aubin-sur-Rive</p>
+    <table><tbody><tr><th scope="row">Lundi</th><td>fermé</td></tr><tr><th scope="row">Mardi au vendredi</th><td>9 h à 19 h</td></tr><tr><th scope="row">Samedi</th><td>8 h 30 à 19 h</td></tr><tr><th scope="row">Dimanche</th><td>9 h à 12 h 30</td></tr></tbody></table></div>
+    <form id="commande" data-demo><h2>Commander</h2>
+      <label>Votre prénom<input name="p" autocomplete="given-name" required></label><label>Votre téléphone<input name="t" type="tel" autocomplete="tel" required></label>
+      <label class="l">C’est pour quand, et pour qui ?<textarea name="m" rows="3"></textarea></label><button class="btn">Envoyer à Camille</button><p role="status"></p></form></section>
+</main>
+<footer><p>Les fleurs de Camille</p><p>Site réalisé par <a href="/">Ouvert</a></p></footer>
+<script src="/demos/demo.js" defer data-h="1:|2:9-19|3:9-19|4:9-19|5:9-19|6:8.5-19|0:9-12.5"></script>
+</body></html>
