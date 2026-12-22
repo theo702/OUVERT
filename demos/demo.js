@@ -15,5 +15,8 @@ const semaine = Object.fromEntries(document.currentScript.dataset.h.split('|').m
   }
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   document.querySelectorAll('.rv').forEach(r => io.observe(r));
+  // Le retour : les liens internes ne remplissent pas l'historique, et la barre ramène là où on était
+  document.addEventListener('click', e => { const l = e.target.closest('a[href^="#"],a[href*="' + location.pathname + '#"]'); if (!l || !l.hash) return; const c = document.querySelector(l.hash); if (!c) return; e.preventDefault(); c.scrollIntoView(); history.replaceState(null, '', l.hash); });
+  const rt = document.querySelector('.rt'); if (rt) rt.addEventListener('click', e => { try { const r = new URL(document.referrer); if (r.origin === location.origin && !r.pathname.startsWith('/demos') && history.length > 1) { e.preventDefault(); history.back(); } } catch {} });
   document.querySelectorAll('form[data-demo]').forEach(f => f.addEventListener('submit', e => { e.preventDefault(); f.querySelector('[role=status]').textContent = 'C’est une démonstration\u00a0: rien n’a été envoyé.'; }));
 }
