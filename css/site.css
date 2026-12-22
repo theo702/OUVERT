@@ -92,3 +92,5 @@ h1 br:first-child{display:inline}.w{width:calc(100% - 40px)}body{font-size:17.5p
 .pied .w{grid-template-columns:1fr}.pied nav a{padding:6px 0}.ml{margin-left:20px;padding-top:44px}}
 @media(min-width:900px) and (max-height:780px){.hero{padding-top:20px}.photo{min-height:400px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+p,dd,li{text-wrap:pretty}
+@media(min-width:900px){.nuit{overflow:hidden}.nuit .ph{margin-right:calc((min(1200px,100vw - 80px) - 100vw)/2)}}
