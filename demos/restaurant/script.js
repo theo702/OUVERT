@@ -1,12 +1,14 @@
 // Le plat apparaît sous la souris
 const suit = document.querySelector('.suit');
-if (suit && matchMedia('(hover: hover) and (min-width: 900px)').matches) {
+if (suit) {
+  const cols = document.querySelector('.cols');
+  new IntersectionObserver((e, io) => { if (e[0].isIntersecting && innerWidth >= 900) { io.disconnect(); suit.querySelectorAll('img').forEach(i => { i.src = i.dataset.src; }); } }, { rootMargin: '400px' }).observe(cols);
   let x = 0, y = 0, X = 0, Y = 0, id = 0, vu = false;
   const pas = () => { x += (X - x) * .14; y += (Y - y) * .14; suit.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + (X - x) * .03 + 'deg)'; id = vu || Math.abs(X - x) > .5 ? requestAnimationFrame(pas) : 0; };
   document.querySelectorAll('.cols li').forEach(l => {
     const p = l.dataset.ph;
-    l.addEventListener('pointerenter', e => { if (!p) return; suit.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.dataset.ph === p)); if (!vu) { x = X = e.clientX; y = Y = e.clientY; } vu = true; suit.classList.add('la'); if (!id) id = requestAnimationFrame(pas); });
-    l.addEventListener('pointerleave', () => { vu = false; suit.classList.remove('la'); });
+    l.addEventListener('pointerenter', e => { if (!p || e.pointerType !== 'mouse' || innerWidth < 900) return; l.classList.add('sous'); cols.classList.add('choisi'); suit.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.dataset.ph === p)); if (!vu) { x = X = e.clientX; y = Y = e.clientY; } vu = true; suit.classList.add('la'); if (!id) id = requestAnimationFrame(pas); });
+    l.addEventListener('pointerleave', () => { l.classList.remove('sous'); cols.classList.remove('choisi'); vu = false; suit.classList.remove('la'); });
   });
   addEventListener('pointermove', e => { X = e.clientX; Y = e.clientY; }, { passive: true });
 }

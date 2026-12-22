@@ -42,10 +42,10 @@ $$('.ecran').forEach(a => {
     grille.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') eteint(140); });
     grille.addEventListener('focusout', e => { if (!grille.contains(e.relatedTarget) && !grille.matches(':hover')) eteint(140); });
     /* au doigt : c'est l'offre au milieu de l'écran qui s'allume */
-    if (matchMedia('(hover: none)').matches) {
+    addEventListener('touchstart', () => {
       let id = 0; const suit = () => { id = 0; const m = innerHeight / 2, c = cases.find(x => { const r = x.getBoundingClientRect(); return r.top <= m && r.bottom >= m; }); if (c) { if (!c.classList.contains('la')) eclaire(c); else clearTimeout(fin); } else if (ta.classList.contains('scene')) { const g = grille.getBoundingClientRect(); if (m < g.top || m > g.bottom) eteint(60); } };
       addEventListener('scroll', () => { if (!id) id = requestAnimationFrame(suit); }, { passive: true });
-    }
+    }, { once: true, passive: true });
   }
 }
 
