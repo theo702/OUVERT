@@ -49,6 +49,24 @@ $$('.ecran').forEach(a => {
   }
 }
 
+/* gestion : deux téléphones, le client et le commerçant */
+{
+  const ge = $('.ge');
+  if (ge) {
+    const onglets = $$('.og button'), f = $$('.mob iframe'), un = $$('.un'), bt = $$('.bas2 button'), pas = $('.bas2 i'), vole = $('.vole');
+    let mode = 'rdv', pret = false;
+    const taille = () => f.forEach(i => { const w = i.parentNode.clientWidth; if (w) i.style.transform = 'scale(' + w / 390 + ')'; });
+    new ResizeObserver(taille).observe($('.tels')); taille();
+    const charge = () => { pret = true; f.forEach(i => { const u = '/demos/outil/' + i.dataset.c + '/#' + mode; const n = i.cloneNode(); n.src = u; i.replaceWith(n); f[f.indexOf(i)] = n; }); taille(); };
+    const montre = k => { un.forEach((u, i) => u.classList.toggle('la', i === k)); bt.forEach((b, i) => b.setAttribute('aria-pressed', i === k)); if (k) pas.hidden = true; taille(); };
+    const choisit = k => { onglets.forEach((o, i) => { o.setAttribute('aria-selected', i === k); o.tabIndex = i === k ? 0 : -1; }); if (mode !== onglets[k].dataset.m || !pret) { mode = onglets[k].dataset.m; charge(); montre(0); pas.hidden = true; } };
+    onglets.forEach((o, k) => { o.onclick = () => choisit(k); o.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = (k + d + onglets.length) % onglets.length; choisit(n); onglets[n].focus(); } }; });
+    bt.forEach((b, k) => { b.onclick = () => montre(k); });
+    new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { io.disconnect(); if (!pret) charge(); } }, { rootMargin: '700px' }).observe($('.tels'));
+    addEventListener('message', e => { if (e.origin !== location.origin || !e.data || !e.data.outil) return; if (!un[1].classList.contains('la')) pas.hidden = false; vole.classList.remove('part'); void vole.getBoundingClientRect(); vole.classList.add('part'); });
+  }
+}
+
 /* questions : ouverture douce */
 $$('details').forEach(d => { const p = $('p', d), s = $('summary', d); if (calme || !p.animate) return;
   s.onclick = e => { if (d.open) return; e.preventDefault(); d.open = true; p.style.overflow = 'hidden'; p.animate([{ height: 0, paddingBottom: 0, opacity: 0 }, { height: p.offsetHeight + 'px', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.75,.2,1)' }).onfinish = () => { p.style.overflow = ''; }; }; });
