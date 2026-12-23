@@ -83,6 +83,18 @@ form .b{justify-self:start}.avis{background:#FFF1E6;color:#5B2C06;border-radius:
 /* arrivée des blocs, une seule fois */
 .js .ap1{opacity:0;transform:translateY(34px) rotateX(8deg)}.js .ap1.vu{opacity:1;transform:none;transition:opacity .7s,transform .9s var(--ease)}
 
+/* décor du moment */
+#contenu{position:relative}.decor,.guirlande{position:absolute;left:0;right:0;top:0;pointer-events:none}.decor{z-index:2;overflow:hidden}.decor canvas,.ciel canvas{display:block;width:100%;height:100%}.hero .txt{position:relative;z-index:3}
+#contenu>.guirlande{z-index:4;height:0}.guirlande svg{display:block;overflow:visible;animation:tombe 1.1s .7s cubic-bezier(.3,1.35,.5,1) backwards}@keyframes tombe{from{transform:translateY(-110px)}}
+.pend{pointer-events:auto;cursor:pointer;transform-origin:0 0;animation:balance 3.4s var(--d) ease-in-out infinite alternate}@keyframes balance{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}.pend.va{animation:pousse 1.5s ease-out}@keyframes pousse{0%{transform:rotate(0)}18%{transform:rotate(24deg)}42%{transform:rotate(-17deg)}64%{transform:rotate(10deg)}83%{transform:rotate(-5deg)}100%{transform:rotate(0)}}
+.halo{opacity:.16;animation:brille 2.2s var(--d) ease-in-out infinite alternate}@keyframes brille{from{opacity:.06}to{opacity:.3}}
+.hero{isolation:auto}.vue::before{content:"";position:absolute;inset:-16% -20px -14% -14%;background:radial-gradient(closest-side,var(--teinte,transparent),transparent);z-index:-1;transition:opacity .6s}
+.voeu{display:block;margin-top:3px;font-weight:620;color:var(--encre)}
+.coiffe .ray{display:none}.logo .orn{transform-box:view-box;transform-origin:101px 86px}.js .tete .orn{animation:coiffe .75s 1.05s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes coiffe{from{transform:translateY(-70px) rotate(-30deg) scale(.4);opacity:0}}.marque:hover .orn{animation:salut .6s var(--ease)}@keyframes salut{40%{transform:translateY(-16px) rotate(-9deg)}}
+.orn2{position:absolute;left:53.5%;top:-7.5%;width:58%;overflow:visible;pointer-events:none;transform:rotate(35deg);transform-origin:50% 19%}.tete2:has(.orn2) i:nth-child(5),.tete2:has(.orn2) i:nth-child(6){display:none}
+.ciel{position:absolute;inset:0;z-index:1;pointer-events:none}
+.pied .deco{margin:0;grid-column:1/-1;font-size:15.5px;color:#56647F}.deco select{font:inherit;color:var(--encre);font-weight:560;background:#fff;border:1px solid #B9C3D6;border-radius:7px;padding:8px 10px;margin-left:8px;max-width:100%}
+
 @media(min-width:900px) and (max-width:1080px){.hero{gap:40px}.vue{padding-left:56px}.ge .w,.me .w,.th .w,.fa,.co .w{gap:36px}.tete nav{gap:18px}.case .ca{padding-inline:18px}.prix{right:18px}.th .w{grid-template-columns:290px 1fr;gap:44px}.dit{grid-template-columns:1fr}.og button{grid-template-columns:1fr}.og em{justify-self:start;margin-top:5px}}
 @media(max-width:899px){
 :root{--h:60px;--pad:56px}body{font-size:17px}.w{width:calc(100% - 40px)}.logo{height:35px}h1{font-size:clamp(31px,8.9vw,44px)}h2{font-size:clamp(27px,7.4vw,34px)}.intro{margin-bottom:18px}.intro p{font-size:17px}
@@ -104,5 +116,5 @@ form .b{justify-self:start}.avis{background:#FFF1E6;color:#5B2C06;border-radius:
 .th{padding:44px 0}.th .w{grid-template-columns:minmax(0,1fr);gap:14px}.tete2,.tete2 img{width:150px;height:150px}.tete2{margin:46px auto 26px}.ray2 i{width:9px;height:24px;margin:-12px 0 0 -4.5px;transform:rotate(var(--a)) translateY(-113px)}.tete2:hover i{transform:rotate(var(--a)) translateY(-118px)}
 .fa{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px 0 56px}summary{font-size:17px;padding-block:14px}details p{padding-right:0}
 .co .w{grid-template-columns:minmax(0,1fr);gap:22px}form{grid-template-columns:minmax(0,1fr);padding:20px 16px;margin-inline:-6px}form .b{justify-self:stretch;text-align:center;padding:16px}fieldset span{padding:9px 12px}input:not([type=radio]),textarea{padding:12px}
-.pied .w{grid-template-columns:minmax(0,1fr);gap:18px}.pied nav a{padding:6px 0}.ml{margin-left:20px;padding-top:36px}}
+.hero{padding-top:52px}.qui{display:block;margin-top:14px;font-size:16px}.qui span{display:none}.deco select{display:block;margin:6px 0 0;padding:12px 10px}.pied .w{grid-template-columns:minmax(0,1fr);gap:18px}.pied nav a{padding:6px 0}.ml{margin-left:20px;padding-top:36px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .ap1{opacity:1;transform:none}}
