@@ -158,7 +158,9 @@ if (fo) {
     if (fo.site_web.value) return;
     if (!REGLAGES.web3forms) { dit.textContent = 'L’envoi n’est pas encore branché\u00a0: votre demande n’est pas partie.'; return; }
     const bt = $('button', fo); bt.disabled = true; bt.textContent = 'Envoi en cours…';
-    try { const d = new FormData(fo); d.append('access_key', REGLAGES.web3forms); d.append('subject', 'Ouvert : nouvelle demande de site'); d.delete('site_web');
+    try { const d = new FormData(fo); d.append('access_key', REGLAGES.web3forms); d.delete('site_web');
+      const v = fo.joindre.value.trim(), o = fo.offre.value; d.append('from_name', 'Site Ouvert'); d.append('subject', 'Demande de site : ' + fo.nom.value.trim() + ' (' + o + ')');
+      if (v.includes('@')) d.append('email', v);
       const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: d, headers: { Accept: 'application/json' } }), j = await r.json(); if (!j.success) throw 0;
       dit.textContent = 'C’est envoyé. Je vous réponds très vite.'; fo.reset(); }
     catch { dit.textContent = 'L’envoi n’a pas marché. Vos réponses sont toujours là, réessayez dans un instant.'; }
